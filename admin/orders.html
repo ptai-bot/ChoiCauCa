@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn đặt - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/admin.css" rel="stylesheet">
+    <style>
+        footer{background:linear-gradient(180deg,#0099ff 0%,#004080 100%);color:#cde;padding:40px 0 0;}
+        footer h5{color:#fff;font-weight:700;}
+        footer a{color:#adf;text-decoration:none;}
+        footer a:hover{color:#fff;}
+        .footer-bottom{background:rgba(0,0,0,0.3);margin-top:20px;padding:12px 0;font-size:.85rem;color:#adf;}
+    </style>
+</head>
+<body style="font-family:'Roboto',sans-serif;background:#f4f7f6;color:#333;display:flex;flex-direction:column;min-height:100vh;">
+<nav class="navbar navbar-expand-lg admin-nav sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="dashboard.html"><i class="fas fa-user-shield me-2"></i>ADMIN PANEL</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars" style="color:var(--text-nav);"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto"><li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link" href="staff.html"><i class="fas fa-users"></i> Nhân viên</a></li>
+<li class="nav-item"><a class="nav-link" href="choi.html"><i class="fas fa-warehouse"></i> Quản lý Chòi</a></li>
+<li class="nav-item"><a class="nav-link" href="menu.html"><i class="fas fa-utensils"></i> Menu</a></li>
+<li class="nav-item"><a class="nav-link active" href="orders.html"><i class="fas fa-receipt"></i> Đơn đặt</a></li>
+<li class="nav-item"><a class="nav-link" href="statistics.html"><i class="fas fa-chart-bar"></i> Thống kê</a></li>
+</ul>
+            <div class="d-flex align-items-center">
+                <span class="fw-bold me-3" style="color:#003366;">Xin chào, Admin Hệ Thống</span>
+                <a href="../index.html" class="btn btn-sm btn-outline-primary" style="border-color:#003366;color:#003366;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid my-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-receipt me-2"></i>Quản lý đơn đặt</h2>
+
+    <div class="table-container">
+        <div class="mb-3 d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-outline-primary filter-btn active" data-filter="all" onclick="filter('all',this)">Tất cả</button>
+            <button class="btn btn-sm btn-outline-success filter-btn" data-filter="da_hoan_thanh" onclick="filter('da_hoan_thanh',this)">Hoàn thành</button>
+            <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="da_thanh_toan" onclick="filter('da_thanh_toan',this)">Đã thanh toán</button>
+            <button class="btn btn-sm btn-outline-danger filter-btn" data-filter="da_huy" onclick="filter('da_huy',this)">Đã hủy</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>ID</th><th>Khách hàng</th><th>SĐT</th><th>Chòi</th><th>Ngày</th><th>Ca</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const ordersData = [
+    {id:1001, kh:"Nguyễn Văn Khách", sdt:"0901234567", choi:"chòi 10 người", ngay:"23/12/2025", ca:"CA_NGAY", tong:1100000, tt:"da_thanh_toan"},
+    {id:1002, kh:"Trần Thị B", sdt:"0912345678", choi:"chòi 4 người", ngay:"15/01/2026", ca:"CA_SANG", tong:300000, tt:"da_hoan_thanh"},
+    {id:1003, kh:"Lê Văn C", sdt:"0923456789", choi:"thường", ngay:"02/02/2026", ca:"CA_CHIEU", tong:100000, tt:"da_thanh_toan"},
+    {id:1004, kh:"Phạm Thị D", sdt:"0934567890", choi:"đôi", ngay:"10/03/2026", ca:"CA_SANG", tong:150000, tt:"da_huy"},
+    {id:1005, kh:"Hoàng Văn E", sdt:"0945678901", choi:"chòi 2 người", ngay:"15/04/2026", ca:"CA_NGAY", tong:200000, tt:"da_hoan_thanh"},
+    {id:1006, kh:"Đặng Thị F", sdt:"0956789012", choi:"Chòi 1", ngay:"18/05/2026", ca:"CA_SANG", tong:200000, tt:"da_thanh_toan"},
+    {id:1007, kh:"Bùi Văn G", sdt:"0967890123", choi:"chòi 4 người", ngay:"20/05/2026", ca:"CA_CHIEU", tong:300000, tt:"da_thanh_toan"},
+];
+
+const ttMap = {da_thanh_toan:{l:"Đã thanh toán",c:"primary"}, da_hoan_thanh:{l:"Hoàn thành",c:"success"}, da_huy:{l:"Đã hủy",c:"danger"}};
+let currentFilter = 'all';
+
+function renderOrders(data) {
+    document.getElementById('orders-tbody').innerHTML = data.map(o => {
+        const s = ttMap[o.tt] || {l:o.tt, c:"secondary"};
+        const canCancel = o.tt !== 'da_huy' && o.tt !== 'da_hoan_thanh';
+        return `<tr>
+            <td><strong>#${o.id}</strong></td>
+            <td>${o.kh}</td>
+            <td>${o.sdt}</td>
+            <td>${o.choi}</td>
+            <td>${o.ngay}</td>
+            <td><span class="badge bg-info">${o.ca}</span></td>
+            <td class="text-danger fw-bold">${o.tong.toLocaleString('vi-VN')}đ</td>
+            <td><span class="badge bg-${s.c}">${s.l}</span></td>
+            <td>${canCancel ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder(${o.id})"><i class="fas fa-times me-1"></i>Hủy</button>` : '—'}</td>
+        </tr>`;
+    }).join('');
+}
+
+function filter(type, btn) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = type==='all' ? ordersData : ordersData.filter(o=>o.tt===type);
+    renderOrders(filtered);
+}
+
+function cancelOrder(id) {
+    if(!confirm('Xác nhận hủy đơn này?')) return;
+    const o = ordersData.find(x=>x.id===id);
+    if(o) o.tt = 'da_huy';
+    filter(currentFilter, document.querySelector(`.filter-btn[data-filter="${currentFilter}"]`));
+}
+
+renderOrders(ordersData);
+</script>
+
+    <div class="floating-contact">
+        <a href="#" class="contact-btn"><i class="fas fa-comment-dots"></i></a>
+        <a href="#" class="contact-btn"><i class="fab fa-facebook-messenger"></i></a>
+        <a href="tel:090123456" class="contact-btn"><i class="fas fa-phone-alt"></i></a>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-fish me-2"></i>FISHING AREA</h5>
+                    <p>Hệ thống hồ câu cá giải trí sinh thái hàng đầu.</p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>LIÊN HỆ</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i>123 Đường Hồ Câu, Quận 9, TP.HCM</li>
+                        <li><i class="fas fa-phone-alt me-2"></i>090.123.4567 (Hotline)</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@fishingarea.vn</li>
+                        <li><i class="fas fa-clock me-2"></i>Mở cửa: 06:00 - 22:00 (Hàng ngày)</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>BẢN ĐỒ</h5>
+                    <div class="bg-light rounded p-1 border">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.1!2d106.7!3d10.8!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ4JzAwLjAiTiAxMDbCsDQyJzAwLjAiRQ!5e0!3m2!1svi!2s!4v1600000000000!5m2!1svi!2s"
+                            width="100%" height="160" style="border:0;border-radius:5px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container d-flex justify-content-between align-items-center flex-wrap">
+                <div>&copy; 2025 Fishing Area System. All rights reserved.</div>
+                <div><a href="#">Điều khoản sử dụng</a><a href="#" class="ms-3">Chính sách bảo mật</a></div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../js/main.js"></script>
+</body></html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách bài tập - Fishing Area</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0099ff 0%, #004080 100%);
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .top-bar {
+            background: rgba(0,0,0,0.25);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(6px);
+        }
+        .top-bar .brand { color:#fff; font-size:1.3rem; font-weight:700; text-decoration:none; }
+        .top-bar .back-btn {
+            color:#fff; border:1px solid rgba(255,255,255,.6);
+            border-radius:8px; padding:6px 16px; text-decoration:none;
+            font-size:.9rem; transition:.2s;
+        }
+        .top-bar .back-btn:hover { background:rgba(255,255,255,.15); color:#fff; }
+
+        .main-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: 0 24px 60px rgba(0,0,0,.25);
+            margin: 36px auto;
+            max-width: 900px;
+        }
+        .main-card h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #003366;
+            margin-bottom: 6px;
+        }
+        .main-card .subtitle { color: #888; margin-bottom: 28px; font-size: .95rem; }
+
+        .week-section { margin-bottom: 28px; }
+        .week-label {
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .bt-card {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #e8eef5;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: all .2s;
+            background: #fafcff;
+        }
+        .bt-card:hover {
+            border-color: #0099ff;
+            background: #f0f8ff;
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(0,153,255,.12);
+        }
+        .bt-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 700;
+            color: #fff; flex-shrink: 0; margin-right: 16px;
+        }
+        .bt-info { flex-grow: 1; }
+        .bt-name { font-weight: 600; color: #1a2a40; font-size: .97rem; margin-bottom: 2px; }
+        .bt-file { font-size: .78rem; color: #aaa; }
+        .bt-arrow { color: #0099ff; font-size: 1.1rem; }
+
+        /* Colors per week */
+        .c1 { background: linear-gradient(135deg,#667eea,#764ba2); }
+        .c2 { background: linear-gradient(135deg,#f093fb,#f5576c); }
+        .c3 { background: linear-gradient(135deg,#4facfe,#00f2fe); }
+        .c4 { background: linear-gradient(135deg,#43e97b,#38f9d7); }
+        .c5 { background: linear-gradient(135deg,#fa709a,#fee140); }
+        .c6 { background: linear-gradient(135deg,#a18cd1,#fbc2eb); }
+        .c7 { background: linear-gradient(135deg,#fccb90,#d57eeb); }
+
+        @media (max-width:600px) {
+            .main-card { margin: 16px; padding: 20px 16px; border-radius: 14px; }
+            .bt-card { padding: 10px 12px; }
+            .bt-icon { width:36px; height:36px; font-size:1rem; margin-right:12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="../index.html" class="brand"><i class="fas fa-fish me-2"></i>FISHING AREA</a>
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left me-2"></i>Quay lại đăng nhập</a>
+</div>
+
+<div class="container">
+    <div class="main-card">
+        <h2><i class="fas fa-book-open me-2" style="color:#0099ff;"></i>Bài tập HTML/CSS/JS</h2>
+        <p class="subtitle">Danh sách các bài tập thực hành của môn học — nhấn vào để xem</p>
+
+        <div id="bt-list"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const BAITAP = [
+    { week: 'Tuần 1 — HTML cơ bản', color: 'c1', items: [
+        { file: '1.1.html', name: 'Bài 1.1 — Trang BookStore cơ bản' },
+        { file: '1.2.html', name: 'Bài 1.2 — BookStore thêm hình ảnh' },
+    ]},
+    { week: 'Tuần 2 — HTML nâng cao', color: 'c2', items: [
+        { file: '2.1.html', name: 'Bài 2.1 — BookStore Layout' },
+        { file: '2.2.html', name: 'Bài 2.2 — BookStore Form' },
+        { file: '2.3.html', name: 'Bài 2.3 — BookStore Table & Image' },
+    ]},
+    { week: 'Tuần 3 — CSS cơ bản', color: 'c3', items: [
+        { file: '3.1.html', name: 'Bài 3.1 — CSS Selector & Style' },
+        { file: '3.2.html', name: 'Bài 3.2 — CSS Box Model' },
+        { file: '3.3.html', name: 'Bài 3.3 — CSS Typography' },
+    ]},
+    { week: 'Tuần 4 — CSS Layout', color: 'c4', items: [
+        { file: '4.1.html', name: 'Bài 4.1 — Flexbox Layout' },
+        { file: '4.2.html', name: 'Bài 4.2 — Grid Layout' },
+        { file: '4.3.html', name: 'Bài 4.3 — Responsive Layout' },
+    ]},
+    { week: 'Tuần 5 — CSS Nâng cao', color: 'c5', items: [
+        { file: '5.1.html', name: 'Bài 5.1 — CSS Animation & Transition' },
+        { file: '5.2.html', name: 'Bài 5.2 — Bố cục BookStore Banner riêng' },
+    ]},
+    { week: 'Tuần 6 — JavaScript cơ bản', color: 'c6', items: [
+        { file: '6.1.html', name: 'Bài 6.1 — JS DOM cơ bản' },
+        { file: '6.2.html', name: 'Bài 6.2 — JS Event & Form' },
+        { file: '6.3.html', name: 'Bài 6.3 — JS xử lý ngày giờ' },
+    ]},
+    { week: 'Tuần 7 — Bootstrap & jQuery', color: 'c7', items: [
+        { file: '7.1.html', name: 'Bài 7.1 — BookStore với Bootstrap' },
+        { file: '7.2.html', name: 'Bài 7.2 — BookStore hoàn chỉnh Bootstrap' },
+    ]},
+];
+
+let html = '';
+BAITAP.forEach(week => {
+    html += `<div class="week-section">
+        <div class="week-label"><i class="fas fa-layer-group me-2"></i>${week.week}</div>`;
+    week.items.forEach((bt, idx) => {
+        const num = (idx + 1).toString();
+        html += `
+        <a href="${bt.file}" target="_blank" class="bt-card">
+            <div class="bt-icon ${week.color}">${num}</div>
+            <div class="bt-info">
+                <div class="bt-name">${bt.name}</div>
+                <div class="bt-file"><i class="fas fa-file-code me-1"></i>${bt.file}</div>
+            </div>
+            <i class="fas fa-external-link-alt bt-arrow"></i>
+        </a>`;
+    });
+    html += `</div>`;
+});
+
+document.getElementById('bt-list').innerHTML = html;
+</script>
+</body>
+</html>

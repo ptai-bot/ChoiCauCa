@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt chòi câu - Fishing Area</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/customer.css" rel="stylesheet">
+    <style>
+        footer{background:linear-gradient(180deg,#0099ff 0%,#004080 100%);color:#cde;padding:40px 0 0;}
+        footer h5{color:#fff;font-weight:700;}
+        footer a{color:#adf;text-decoration:none;}
+        footer a:hover{color:#fff;}
+        .footer-bottom{background:rgba(0,0,0,0.3);margin-top:20px;padding:12px 0;font-size:.85rem;color:#adf;}
+        .modal-backdrop{z-index:1040;}
+    </style>
+</head>
+<body style="font-family:'Roboto',sans-serif;background:#fff;color:#333;display:flex;flex-direction:column;min-height:100vh;">
+<nav class="navbar navbar-expand-lg customer-nav sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="home.html"><i class="fas fa-fish me-2"></i>FISHING AREA</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars" style="color:var(--text-nav);"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="home.html"><i class="fas fa-home"></i> Trang chủ</a></li>
+<li class="nav-item"><a class="nav-link active" href="choi.html"><i class="fas fa-warehouse"></i> Chòi</a></li>
+<li class="nav-item"><a class="nav-link" href="qr_scanner.html"><i class="fas fa-utensils"></i> Đồ ăn (QR)</a></li>
+<li class="nav-item"><a class="nav-link" href="my_orders.html"><i class="fas fa-receipt"></i> Đơn của tôi</a></li>
+<li class="nav-item"><a class="nav-link" href="chat.html"><i class="fas fa-comments"></i> Chat</a></li>
+<li class="nav-item"><a class="nav-link" href="profile.html"><i class="fas fa-user"></i> Thông tin</a></li>
+<li class="nav-item"><a class="nav-link" href="../index.html"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
+</ul>
+        </div>
+    </div>
+</nav>
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-warehouse me-2"></i>Đặt chòi câu</h2>
+    <div class="row">
+        <!-- LEFT: Sơ đồ -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="booking-step-title"><i class="fas fa-map me-2"></i>Sơ đồ vị trí chòi</div>
+                <div class="booking-box p-0">
+                    <img src="https://acihome.vn/uploads/19/quy-hoach-khu-nghi-duong-ven-ho-1-1.png"
+                         class="img-fluid w-100" alt="Sơ đồ chòi" style="max-height:350px;object-fit:cover;">
+                    <div class="p-3">
+                        <p class="text-muted mb-2"><i class="fas fa-info-circle me-2"></i>Hình ảnh sơ đồ vị trí các chòi tại hồ câu</p>
+                        <div class="d-flex gap-3">
+                            <span><i class="fas fa-square text-success me-1"></i>Trống</span>
+                            <span><i class="fas fa-square text-secondary me-1"></i>Đã đặt</span>
+                            <span><i class="fas fa-square text-danger me-1"></i>Bảo trì</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- RIGHT: Chọn -->
+        <div class="col-md-6">
+            <!-- Chọn ngày -->
+            <div class="card shadow-sm mb-3">
+                <div class="booking-step-title" style="background:#17a2b8;"><i class="fas fa-calendar me-2"></i>Chọn ngày</div>
+                <div class="booking-box">
+                    <input type="date" class="form-control form-control-lg" id="ngay_dat" onchange="updateInfo()">
+                    <small class="text-muted">Có thể đặt từ hôm nay đến 60 ngày sau</small>
+                </div>
+            </div>
+            <!-- Chọn chòi -->
+            <div class="card shadow-sm mb-3">
+                <div class="booking-step-title" style="background:#28a745;"><i class="fas fa-th me-2"></i>Chọn chòi</div>
+                <div class="booking-box">
+                    <div class="row g-2" id="choi-grid"></div>
+                </div>
+            </div>
+            <!-- Chọn ca -->
+            <div class="card shadow-sm mb-3">
+                <div class="booking-step-title" style="background:#ffc107;color:#333;"><i class="fas fa-clock me-2"></i>Chọn ca</div>
+                <div class="booking-box">
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <button class="btn btn-primary w-100 ca-btn active" data-ca="sang" data-label="Ca sáng" onclick="selectCa(this)" style="height:90px;font-size:.85rem;">
+                                <i class="fas fa-sun d-block mb-1"></i><strong>Ca sáng</strong><br><small>6h-12h</small>
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <button class="btn btn-outline-primary w-100 ca-btn" data-ca="chieu" data-label="Ca chiều" onclick="selectCa(this)" style="height:90px;font-size:.85rem;">
+                                <i class="fas fa-cloud-sun d-block mb-1"></i><strong>Ca chiều</strong><br><small>13h-18h</small>
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <button class="btn btn-outline-primary w-100 ca-btn" data-ca="ca_ngay" data-label="Cả ngày" onclick="selectCa(this)" style="height:90px;font-size:.85rem;">
+                                <i class="fas fa-sun d-block mb-1"></i><strong>Cả ngày</strong><br><small>6h-18h</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tổng + Đặt -->
+            <div class="card shadow-sm">
+                <div class="booking-box">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Tổng tiền:</span>
+                        <span class="text-danger fw-bold fs-3" id="total-price">0đ</span>
+                    </div>
+                    <div id="selected-info" class="alert alert-info" style="display:none;"></div>
+                    <button class="btn btn-primary btn-lg w-100" id="btn-dat" onclick="datChoi()" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Đặt chòi và thanh toán
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal thanh toán -->
+<div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-credit-card me-2"></i>Xác nhận đặt chòi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="pay-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="confirmBooking()">
+                    <i class="fas fa-check me-2"></i>Xác nhận thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CHOI_DATA = [
+    {id:1, ten:"Chòi 1", mo_ta:"10ng", gia_sang:200000, gia_chieu:300000, gia_ngay:400000, status:"trong"},
+    {id:2, ten:"thường", mo_ta:"1ng", gia_sang:100000, gia_chieu:100000, gia_ngay:150000, status:"trong"},
+    {id:3, ten:"đôi", mo_ta:"cho 2 người", gia_sang:150000, gia_chieu:150000, gia_ngay:250000, status:"trong"},
+    {id:4, ten:"chòi 2 người", mo_ta:"tiêu chuẩn", gia_sang:120000, gia_chieu:120000, gia_ngay:200000, status:"trong"},
+    {id:5, ten:"chòi 4 người", mo_ta:"gia đình nhỏ", gia_sang:300000, gia_chieu:300000, gia_ngay:500000, status:"trong"},
+    {id:6, ten:"chòi 10 người", mo_ta:"nhóm lớn", gia_sang:600000, gia_chieu:700000, gia_ngay:1100000, status:"trong"},
+];
+
+let selected = null;
+let selectedCa = 'sang';
+
+// Set default date today
+const today = new Date();
+document.getElementById('ngay_dat').value = today.toISOString().split('T')[0];
+document.getElementById('ngay_dat').min = today.toISOString().split('T')[0];
+const max = new Date(); max.setDate(max.getDate()+60);
+document.getElementById('ngay_dat').max = max.toISOString().split('T')[0];
+
+function renderChoi() {
+    const grid = document.getElementById('choi-grid');
+    grid.innerHTML = '';
+    CHOI_DATA.forEach(c => {
+        const isSelected = selected && selected.id === c.id;
+        const cls = isSelected ? 'btn-primary' : 'btn-outline-success';
+        grid.innerHTML += `
+        <div class="col-4">
+            <button class="btn ${cls} w-100 choi-btn" onclick="selectChoi(${c.id})"
+                style="height:75px;font-size:.85rem;transition:all .2s;">
+                <div class="fw-bold">${c.ten}</div>
+                <small>${c.mo_ta}</small><br>
+                <small class="text-${isSelected?'white':'success'}">Trống</small>
+            </button>
+        </div>`;
+    });
+}
+
+function selectChoi(id) {
+    selected = CHOI_DATA.find(c => c.id === id);
+    renderChoi();
+    updatePrice();
+}
+
+function selectCa(btn) {
+    document.querySelectorAll('.ca-btn').forEach(b => {
+        b.classList.remove('btn-primary'); b.classList.add('btn-outline-primary');
+    });
+    btn.classList.remove('btn-outline-primary'); btn.classList.add('btn-primary');
+    selectedCa = btn.dataset.ca;
+    updatePrice();
+}
+
+function updatePrice() {
+    if(!selected) {
+        document.getElementById('total-price').textContent = '0đ';
+        document.getElementById('btn-dat').disabled = true;
+        document.getElementById('selected-info').style.display = 'none';
+        return;
+    }
+    let gia = selectedCa==='sang' ? selected.gia_sang : selectedCa==='chieu' ? selected.gia_chieu : selected.gia_ngay;
+    document.getElementById('total-price').textContent = gia.toLocaleString('vi-VN') + 'đ';
+    document.getElementById('btn-dat').disabled = false;
+    const ngay = document.getElementById('ngay_dat').value;
+    const caLabel = document.querySelector('.ca-btn.btn-primary')?.dataset.label || '';
+    document.getElementById('selected-info').style.display = 'block';
+    document.getElementById('selected-info').innerHTML = `<small><strong>Đã chọn:</strong><br>Chòi: ${selected.ten} &nbsp;|&nbsp; Ca: ${caLabel} &nbsp;|&nbsp; Ngày: ${new Date(ngay+'T00:00:00').toLocaleDateString('vi-VN')}</small>`;
+}
+
+function updateInfo() { updatePrice(); }
+
+function datChoi() {
+    if(!selected) return;
+    let gia = selectedCa==='sang' ? selected.gia_sang : selectedCa==='chieu' ? selected.gia_chieu : selected.gia_ngay;
+    const ngay = document.getElementById('ngay_dat').value;
+    const caLabel = document.querySelector('.ca-btn.btn-primary')?.dataset.label || '';
+    document.getElementById('pay-body').innerHTML = `
+        <table class="table table-borderless mb-0">
+            <tr><td class="text-muted">Chòi:</td><td class="fw-bold">${selected.ten}</td></tr>
+            <tr><td class="text-muted">Ngày:</td><td class="fw-bold">${new Date(ngay+'T00:00:00').toLocaleDateString('vi-VN')}</td></tr>
+            <tr><td class="text-muted">Ca:</td><td class="fw-bold">${caLabel}</td></tr>
+            <tr><td class="text-muted">Phương thức:</td><td>
+                <select class="form-select form-select-sm" id="phuong_thuc">
+                    <option>Momo</option><option>ZaloPay</option><option>VNPay</option><option>Chuyển khoản</option>
+                </select>
+            </td></tr>
+            <tr><td class="text-muted fw-bold">Tổng tiền:</td><td class="text-danger fw-bold fs-5">${gia.toLocaleString('vi-VN')}đ</td></tr>
+        </table>`;
+    new bootstrap.Modal(document.getElementById('payModal')).show();
+}
+
+function confirmBooking() {
+    document.getElementById('payModal').querySelector('.modal-footer').innerHTML =
+        '<span class="text-success fw-bold"><i class="fas fa-check-circle me-2"></i>Đặt chòi thành công! Đang chuyển...</span>';
+    setTimeout(() => window.location.href = 'my_orders.html', 1500);
+}
+
+renderChoi();
+</script>
+
+    <!-- Floating Contact -->
+    <div class="floating-contact">
+        <a href="#" class="contact-btn"><i class="fas fa-comment-dots"></i></a>
+        <a href="#" class="contact-btn"><i class="fab fa-facebook-messenger"></i></a>
+        <a href="tel:090123456" class="contact-btn"><i class="fas fa-phone-alt"></i></a>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-fish me-2"></i>FISHING AREA</h5>
+                    <p>Hệ thống hồ câu cá giải trí sinh thái hàng đầu. Nơi mang lại trải nghiệm thư giãn tuyệt vời nhất cho cần thủ và gia đình.</p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>LIÊN HỆ</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i>123 Đường Hồ Câu, Quận 9, TP.HCM</li>
+                        <li><i class="fas fa-phone-alt me-2"></i>090.123.4567 (Hotline)</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@fishingarea.vn</li>
+                        <li><i class="fas fa-clock me-2"></i>Mở cửa: 06:00 - 22:00 (Hàng ngày)</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>BẢN ĐỒ</h5>
+                    <div class="bg-light rounded p-1 border">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.1!2d106.7!3d10.8!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ4JzAwLjAiTiAxMDbCsDQyJzAwLjAiRQ!5e0!3m2!1svi!2s!4v1600000000000!5m2!1svi!2s"
+                            width="100%" height="180" style="border:0;border-radius:5px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container d-flex justify-content-between align-items-center flex-wrap">
+                <div>&copy; 2025 Fishing Area System. All rights reserved.</div>
+                <div><a href="#">Điều khoản sử dụng</a><a href="#" class="ms-3">Chính sách bảo mật</a></div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../js/main.js"></script>
+</body></html>

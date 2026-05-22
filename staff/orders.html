@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn món - Nhân viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/staff.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg staff-nav sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="dashboard.html"><i class="fas fa-fish me-2"></i>HỒ CÂU A TÀI</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars" style="color:var(--text-nav)"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto"><li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link" href="choi.html"><i class="fas fa-warehouse"></i> Danh sách chòi</a></li>
+<li class="nav-item"><a class="nav-link active" href="orders.html"><i class="fas fa-utensils"></i> Đơn món</a></li>
+<li class="nav-item"><a class="nav-link" href="chat.html"><i class="fas fa-comments"></i> Chat hỗ trợ</a></li>
+</ul>
+            <div class="d-flex align-items-center">
+                <span class="fw-bold me-3" style="color:#003366;">NV: Nguyễn Văn A</span>
+                <a href="../index.html" class="btn btn-sm btn-outline-primary" style="border-color:#003366;color:#003366;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid my-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-utensils me-2"></i>Quản lý đơn món</h2>
+
+    <div class="table-container">
+        <div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+            <strong class="me-2">Lọc:</strong>
+            <button class="btn btn-sm btn-warning filter-btn active" onclick="filterOrders('all',this)">Tất cả</button>
+            <button class="btn btn-sm btn-outline-warning filter-btn" onclick="filterOrders('cho_che_bien',this)">Chờ xử lý</button>
+            <button class="btn btn-sm btn-outline-info filter-btn" onclick="filterOrders('dang_che_bien',this)">Đang chuẩn bị</button>
+            <button class="btn btn-sm btn-outline-success filter-btn" onclick="filterOrders('da_giao',this)">Đã giao</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Chòi</th><th>Món</th><th class="text-center">SL</th><th>Thời gian gọi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="orders-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let orders = [
+    {id:1, choi:"Chòi 1",        mon:"lẩu thái",                    sl:1, time:"08:15", tt:"cho_che_bien"},
+    {id:2, choi:"chòi 4 người",  mon:"bia tiger bạc",               sl:4, time:"08:32", tt:"cho_che_bien"},
+    {id:3, choi:"thường",        mon:"cơm chiên hải sản",           sl:2, time:"09:05", tt:"cho_che_bien"},
+    {id:4, choi:"đôi",           mon:"nước dừa",                    sl:2, time:"07:50", tt:"dang_che_bien"},
+    {id:5, choi:"chòi 10 người", mon:"chuột đồng nướng muối ớt",   sl:3, time:"07:30", tt:"dang_che_bien"},
+    {id:6, choi:"chòi 2 người",  mon:"mì xào bò",                  sl:1, time:"06:45", tt:"da_giao"},
+    {id:7, choi:"thường",        mon:"trà đá",                      sl:3, time:"07:10", tt:"da_giao"},
+    {id:8, choi:"Chòi 1",        mon:"nước suối",                   sl:5, time:"07:25", tt:"da_giao"},
+];
+
+const ttLabel = {cho_che_bien:"Chờ xử lý", dang_che_bien:"Đang chuẩn bị", da_giao:"Đã giao"};
+const ttBadge = {cho_che_bien:"badge-cho", dang_che_bien:"badge-che", da_giao:"badge-giao"};
+let currentFilter = 'all';
+
+function renderOrders(data) {
+    document.getElementById('orders-tbody').innerHTML = data.map(o => {
+        let action = '—';
+        if(o.tt==='cho_che_bien')
+            action = `<button class="btn-action btn-nhan" onclick="nhanDon(${o.id})" title="Nhận đơn"><i class="fas fa-check"></i></button>`;
+        else if(o.tt==='dang_che_bien')
+            action = `<button class="btn-action btn-giao" onclick="giaoDon(${o.id})" title="Đã giao"><i class="fas fa-check-double"></i></button>`;
+        return `<tr>
+            <td><strong>${o.choi}</strong></td>
+            <td>${o.mon}</td>
+            <td class="text-center"><span class="badge bg-primary">${o.sl}</span></td>
+            <td>${o.time}</td>
+            <td><span class="${ttBadge[o.tt]} badge">${ttLabel[o.tt]}</span></td>
+            <td>${action}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">Không có đơn</td></tr>';
+}
+
+function filterOrders(type, btn) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b=>{b.className=b.className.replace('btn-warning','btn-outline-warning').replace('btn-info','btn-outline-info').replace('btn-success','btn-outline-success'); b.classList.remove('active');});
+    btn.classList.add('active');
+    const data = type==='all' ? orders : orders.filter(o=>o.tt===type);
+    renderOrders(data);
+}
+
+function nhanDon(id) {
+    const o = orders.find(x=>x.id===id);
+    if(o) { o.tt='dang_che_bien'; applyFilter(); }
+}
+function giaoDon(id) {
+    const o = orders.find(x=>x.id===id);
+    if(o) { o.tt='da_giao'; applyFilter(); }
+}
+function applyFilter() {
+    const data = currentFilter==='all' ? orders : orders.filter(o=>o.tt===currentFilter);
+    renderOrders(data);
+}
+
+renderOrders(orders);
+</script>
+
+    <footer><div class="container"><p>&copy; 2025 Fishing Area System - Staff Panel. All rights reserved.</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../js/main.js"></script>
+</body></html>

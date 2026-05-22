@@ -1,0 +1,102 @@
+
+:root {
+    --text-nav: #003366;
+    --accent: #0099ff;
+    --dark: #003366;
+    --main-gradient: linear-gradient(135deg, #00aaff 0%, #0066cc 100%);
+}
+body { background:#f0f4f8; }
+
+.staff-nav {
+    background: linear-gradient(180deg,#ffffff 0%,#b3e0ff 25%,#0099ff 60%,#004080 100%) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,.2);
+    border-bottom: 1px solid #003366;
+}
+.staff-nav .navbar-brand {
+    color: var(--text-nav) !important;
+    font-family:'Oswald',sans-serif;
+    font-size:1.6rem;
+    font-weight:700;
+    text-shadow:0 1px 1px rgba(255,255,255,.8);
+}
+.staff-nav .nav-link {
+    color: var(--text-nav) !important;
+    font-weight:600;
+    font-size:1rem;
+    margin-left:10px;
+    transition:.3s;
+}
+.staff-nav .nav-link:hover,
+.staff-nav .nav-link.active {
+    color:#000 !important;
+    text-decoration:underline;
+    transform:translateY(-2px);
+}
+
+.stat-card {
+    border-radius:12px;
+    padding:20px 24px;
+    color:#fff;
+    box-shadow:0 6px 20px rgba(0,0,0,.12);
+    transition:.3s;
+}
+.stat-card:hover { transform:translateY(-4px); }
+
+.table-container {
+    background:#fff;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,.06);
+    margin-bottom:24px;
+}
+.table thead th {
+    background:#003366;
+    color:#fff;
+    border:none;
+    padding:14px 16px;
+    font-weight:500;
+}
+.table tbody td { vertical-align:middle; padding:12px 16px; }
+
+.badge-cho    { background:#ffc107; color:#333; }
+.badge-che    { background:#17a2b8; color:#fff; }
+.badge-giao   { background:#28a745; color:#fff; }
+.badge-trong  { background:#28a745; color:#fff; }
+.badge-dung   { background:#007bff; color:#fff; }
+.badge-baotri { background:#dc3545; color:#fff; }
+
+.btn-action { width:34px;height:34px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;border:none;color:#fff;margin:0 2px;cursor:pointer; }
+.btn-nhan   { background:#17a2b8; }
+.btn-giao   { background:#28a745; }
+
+footer { background:linear-gradient(180deg,#0099ff 0%,#004080 100%);color:#cde;padding:18px 0;text-align:center;font-weight:500;margin-top:auto;border-top:1px solid #003366; }
+footer p { margin:0;color:#cde; }
+
+/* ========================================
+   RESPONSIVE - STAFF
+   ======================================== */
+@media (max-width: 991px) {
+    .staff-nav .navbar-brand { font-size: 1.1rem; }
+    .staff-nav .nav-link { font-size: .85rem; margin-left: 0; padding: 8px 4px; }
+    .stat-card { padding: 14px 16px; }
+}
+@media (max-width: 767px) {
+    .container-fluid { padding-left: 10px; padding-right: 10px; }
+    .table-container { padding: 12px; }
+    .table thead th { font-size: .8rem; padding: 10px 8px; }
+    .table tbody td { font-size: .82rem; padding: 8px; }
+    .stat-card h3 { font-size: 1.5rem; }
+    .col-md-4 { margin-bottom: 10px; }
+    .btn-action { width: 28px; height: 28px; font-size: .8rem; }
+    .col-md-4.col-md-6 { width: 50%; }
+}
+@media (max-width: 575px) {
+    .staff-nav { padding: 6px 8px; }
+    h2.fw-bold { font-size: 1.3rem; }
+    .table { display: block; overflow-x: auto; white-space: nowrap; }
+    /* Chat: stack list + box vertically */
+    .col-md-4, .col-md-8 { width: 100% !important; max-width: 100%; }
+    #customer-list .list-group-item { padding: 8px 10px; }
+    .row[style*="height:600px"] { height: auto !important; }
+    .card.h-100 { height: auto !important; min-height: 300px; }
+}

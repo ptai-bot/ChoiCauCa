@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat hỗ trợ - Nhân viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/staff.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg staff-nav sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="dashboard.html"><i class="fas fa-fish me-2"></i>HỒ CÂU A TÀI</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars" style="color:var(--text-nav)"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto"><li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link" href="choi.html"><i class="fas fa-warehouse"></i> Danh sách chòi</a></li>
+<li class="nav-item"><a class="nav-link" href="orders.html"><i class="fas fa-utensils"></i> Đơn món</a></li>
+<li class="nav-item"><a class="nav-link active" href="chat.html"><i class="fas fa-comments"></i> Chat hỗ trợ</a></li>
+</ul>
+            <div class="d-flex align-items-center">
+                <span class="fw-bold me-3" style="color:#003366;">NV: Nguyễn Văn A</span>
+                <a href="../index.html" class="btn btn-sm btn-outline-primary" style="border-color:#003366;color:#003366;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid my-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-comments me-2"></i>Chat hỗ trợ khách hàng</h2>
+    <div class="row" style="height:600px;">
+        <!-- Danh sách khách -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Danh sách khách</h5>
+                </div>
+                <div class="card-body p-0" style="overflow-y:auto;">
+                    <div class="list-group list-group-flush" id="customer-list"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Khung chat -->
+        <div class="col-md-8">
+            <div class="card shadow-sm h-100 d-flex flex-column">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" id="chat-header">
+                    <span><i class="fas fa-comment-dots me-2"></i>Chọn khách để chat</span>
+                </div>
+                <div class="card-body flex-grow-1 p-3" id="chat-box" style="overflow-y:auto;background:#f8f9fa;">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-comment-dots fa-4x mb-3 opacity-25"></i>
+                        <p>Chọn khách hàng để bắt đầu hỗ trợ</p>
+                    </div>
+                </div>
+                <div class="card-footer" id="chat-input-area" style="display:none;">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="msg-input" placeholder="Nhập tin nhắn..." onkeypress="if(event.key==='Enter')sendStaffMsg()">
+                        <button class="btn btn-primary" onclick="sendStaffMsg()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CUSTOMERS = [
+    {id:1, hoten:"Nguyễn Văn Khách", sdt:"0901234567",
+     msgs:[
+         {from:"khach", text:"Chào, tôi muốn hỏi về giá chòi cuối tuần?", time:"08:02"},
+         {from:"staff", text:"Dạ, cuối tuần cao hơn 20% so với ngày thường ạ!", time:"08:03"},
+         {from:"khach", text:"Chòi 10 người thứ 7 còn không?", time:"08:04"},
+     ]},
+    {id:2, hoten:"Trần Thị B", sdt:"0912345678",
+     msgs:[
+         {from:"khach", text:"Cho hỏi menu có món gì ngon?", time:"09:15"},
+         {from:"staff", text:"Dạ, lẩu thái và chuột đồng nướng muối ớt là 2 món hot nhất ạ!", time:"09:17"},
+     ]},
+    {id:3, hoten:"Lê Văn C", sdt:"0923456789",
+     msgs:[
+         {from:"khach", text:"Tôi đặt chòi nhưng chưa nhận được xác nhận?", time:"10:30"},
+     ]},
+];
+
+let activeId = null;
+
+function renderCustomers() {
+    document.getElementById('customer-list').innerHTML = CUSTOMERS.map(c => {
+        const last = c.msgs[c.msgs.length-1];
+        const isActive = c.id === activeId;
+        return `<a href="#" class="list-group-item list-group-item-action ${isActive?'active':''}" onclick="selectCustomer(${c.id}); return false;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1 me-2">
+                    <h6 class="mb-1 fw-bold">${c.hoten}</h6>
+                    <small class="${isActive?'text-white-50':'text-muted'}" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;">${last?.text||''}</small>
+                </div>
+                <small class="${isActive?'text-white-50':'text-muted'}">${last?.time||''}</small>
+            </div>
+        </a>`;
+    }).join('');
+}
+
+function selectCustomer(id) {
+    activeId = id;
+    const c = CUSTOMERS.find(x=>x.id===id);
+    renderCustomers();
+    document.getElementById('chat-header').innerHTML = `<span><i class="fas fa-user me-2"></i>${c.hoten} (${c.sdt})</span>`;
+    renderChat(c);
+    document.getElementById('chat-input-area').style.display='block';
+}
+
+function renderChat(c) {
+    const box = document.getElementById('chat-box');
+    box.innerHTML = c.msgs.map(m => {
+        const isStaff = m.from==='staff';
+        return `<div class="mb-3 ${isStaff?'text-end':''}">
+            <div class="d-inline-block p-2 rounded ${isStaff?'bg-primary text-white':'bg-white border'}" style="max-width:70%;">
+                <p class="mb-1">${m.text}</p>
+                <small class="${isStaff?'text-white-50':'text-muted'}" style="font-size:.75rem;">${m.time}</small>
+            </div>
+        </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendStaffMsg() {
+    const input = document.getElementById('msg-input');
+    const text = input.value.trim();
+    if(!text || !activeId) return;
+    const c = CUSTOMERS.find(x=>x.id===activeId);
+    const now = new Date();
+    const time = now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+    c.msgs.push({from:'staff', text, time});
+    input.value = '';
+    renderChat(c);
+    renderCustomers();
+}
+
+renderCustomers();
+</script>
+
+    <footer><div class="container"><p>&copy; 2025 Fishing Area System - Staff Panel. All rights reserved.</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../js/main.js"></script>
+</body></html>

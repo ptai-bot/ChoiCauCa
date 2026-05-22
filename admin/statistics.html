@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê & Báo cáo - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/admin.css" rel="stylesheet">
+    <style>
+        footer{background:linear-gradient(180deg,#0099ff 0%,#004080 100%);color:#cde;padding:40px 0 0;}
+        footer h5{color:#fff;font-weight:700;}
+        footer a{color:#adf;text-decoration:none;}
+        footer a:hover{color:#fff;}
+        .footer-bottom{background:rgba(0,0,0,0.3);margin-top:20px;padding:12px 0;font-size:.85rem;color:#adf;}
+    </style>
+</head>
+<body style="font-family:'Roboto',sans-serif;background:#f4f7f6;color:#333;display:flex;flex-direction:column;min-height:100vh;">
+<nav class="navbar navbar-expand-lg admin-nav sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="dashboard.html"><i class="fas fa-user-shield me-2"></i>ADMIN PANEL</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars" style="color:var(--text-nav);"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto"><li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link" href="staff.html"><i class="fas fa-users"></i> Nhân viên</a></li>
+<li class="nav-item"><a class="nav-link" href="choi.html"><i class="fas fa-warehouse"></i> Quản lý Chòi</a></li>
+<li class="nav-item"><a class="nav-link" href="menu.html"><i class="fas fa-utensils"></i> Menu</a></li>
+<li class="nav-item"><a class="nav-link" href="orders.html"><i class="fas fa-receipt"></i> Đơn đặt</a></li>
+<li class="nav-item"><a class="nav-link active" href="statistics.html"><i class="fas fa-chart-bar"></i> Thống kê</a></li>
+</ul>
+            <div class="d-flex align-items-center">
+                <span class="fw-bold me-3" style="color:#003366;">Xin chào, Admin Hệ Thống</span>
+                <a href="../index.html" class="btn btn-sm btn-outline-primary" style="border-color:#003366;color:#003366;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid my-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2"></i>Thống kê & Báo cáo</h2>
+
+    <!-- Filter -->
+    <div class="table-container mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Từ ngày:</label>
+                <input type="date" class="form-control" id="from-date" value="2026-05-01">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Đến ngày:</label>
+                <input type="date" class="form-control" id="to-date" value="2026-05-20">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100" onclick="loadStats()">
+                    <i class="fas fa-filter me-2"></i>Lọc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Table -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header" style="background:linear-gradient(135deg,#28a745,#20c997);color:white;">
+            <h5 class="mb-0"><i class="fas fa-dollar-sign me-2"></i>Doanh thu theo ngày</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Ngày</th><th class="text-center">Số đơn</th><th class="text-end">Doanh thu</th></tr></thead>
+                    <tbody id="revenue-tbody"></tbody>
+                    <tfoot><tr class="table-info fw-bold" id="revenue-total"></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Best Sellers -->
+    <div class="card shadow-sm">
+        <div class="card-header" style="background:linear-gradient(135deg,#ffc107,#ff9800);color:#333;">
+            <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Top 10 món bán chạy</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>Tên món</th><th>Loại</th><th class="text-center">Số lượng</th><th class="text-end">Doanh thu</th></tr></thead>
+                    <tbody id="seller-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const revenueData = [
+    {ngay:"20/05/2026", don:7, dt:3450000},
+    {ngay:"19/05/2026", don:12, dt:5800000},
+    {ngay:"18/05/2026", don:15, dt:8200000},
+    {ngay:"17/05/2026", don:9, dt:4100000},
+    {ngay:"16/05/2026", don:18, dt:9600000},
+    {ngay:"15/05/2026", don:14, dt:6700000},
+    {ngay:"14/05/2026", don:11, dt:5300000},
+    {ngay:"13/05/2026", don:8, dt:3900000},
+    {ngay:"12/05/2026", don:10, dt:4800000},
+    {ngay:"11/05/2026", don:13, dt:6200000},
+];
+
+const sellersData = [
+    {ten:"lẩu thái", loai:"do_an", sl:89, gia:300000},
+    {ten:"chuột đồng nướng muối ớt", loai:"do_an", sl:76, gia:250000},
+    {ten:"bia tiger bạc", loai:"do_uong", sl:210, gia:20000},
+    {ten:"cơm chiên hải sản", loai:"do_an", sl:54, gia:35000},
+    {ten:"nước dừa", loai:"do_uong", sl:185, gia:15000},
+    {ten:"mì xào bò", loai:"do_an", sl:43, gia:35000},
+    {ten:"nước suối", loai:"do_uong", sl:120, gia:10000},
+    {ten:"trà đá", loai:"do_uong", sl:98, gia:8000},
+];
+
+function loadStats() {
+    let don = 0, dt = 0;
+    document.getElementById('revenue-tbody').innerHTML = revenueData.map(r => {
+        don += r.don; dt += r.dt;
+        return `<tr>
+            <td>${r.ngay}</td>
+            <td class="text-center"><span class="badge bg-primary">${r.don}</span></td>
+            <td class="text-end text-success fw-bold">${r.dt.toLocaleString('vi-VN')}đ</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('revenue-total').innerHTML = `<td>TỔNG CỘNG</td><td class="text-center">${don}</td><td class="text-end text-danger">${dt.toLocaleString('vi-VN')}đ</td>`;
+
+    document.getElementById('seller-tbody').innerHTML = sellersData.map((s,i) => `
+        <tr>
+            <td><strong>${i+1}</strong></td>
+            <td>${s.ten}</td>
+            <td><span class="badge bg-info">${s.loai}</span></td>
+            <td class="text-center"><span class="badge bg-success">${s.sl}</span></td>
+            <td class="text-end text-danger fw-bold">${(s.gia*s.sl).toLocaleString('vi-VN')}đ</td>
+        </tr>`).join('');
+}
+
+loadStats();
+</script>
+
+    <div class="floating-contact">
+        <a href="#" class="contact-btn"><i class="fas fa-comment-dots"></i></a>
+        <a href="#" class="contact-btn"><i class="fab fa-facebook-messenger"></i></a>
+        <a href="tel:090123456" class="contact-btn"><i class="fas fa-phone-alt"></i></a>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-fish me-2"></i>FISHING AREA</h5>
+                    <p>Hệ thống hồ câu cá giải trí sinh thái hàng đầu.</p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="me-3 fs-5"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>LIÊN HỆ</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i>123 Đường Hồ Câu, Quận 9, TP.HCM</li>
+                        <li><i class="fas fa-phone-alt me-2"></i>090.123.4567 (Hotline)</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@fishingarea.vn</li>
+                        <li><i class="fas fa-clock me-2"></i>Mở cửa: 06:00 - 22:00 (Hàng ngày)</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>BẢN ĐỒ</h5>
+                    <div class="bg-light rounded p-1 border">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.1!2d106.7!3d10.8!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ4JzAwLjAiTiAxMDbCsDQyJzAwLjAiRQ!5e0!3m2!1svi!2s!4v1600000000000!5m2!1svi!2s"
+                            width="100%" height="160" style="border:0;border-radius:5px;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container d-flex justify-content-between align-items-center flex-wrap">
+                <div>&copy; 2025 Fishing Area System. All rights reserved.</div>
+                <div><a href="#">Điều khoản sử dụng</a><a href="#" class="ms-3">Chính sách bảo mật</a></div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../js/main.js"></script>
+</body></html>
